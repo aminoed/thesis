@@ -75,12 +75,13 @@ def save_summary(rows, out_path="compare_summary.csv"):
         )
 
 
-def style_axes(ax, ylim):
+def style_axes(ax, ylim, show_labels=True):
     pad = 0.05 * (HIGH - LOW)
     ax.set_xlim(LOW - pad, HIGH + pad)
     ax.set_ylim(*ylim)
-    ax.set_xlabel(r"$x$")
-    ax.set_ylabel(r"$y$")
+    if show_labels:
+        ax.set_xlabel(r"$x$")
+        ax.set_ylabel(r"$y$")
     ax.tick_params(length=3.5, width=0.8)
     for spine in ("top", "right"):
         ax.spines[spine].set_visible(False)
@@ -124,7 +125,12 @@ def plot_sample_hist(ax, x_samples, color, dens_ylim, bin_width=0.25):
     return ax_r
 
 
-def make_figure(w, x_samples, color, model_label, out_path, ylim, dens_ylim):
+def make_figure(
+    w, x_samples, color, model_label, out_path, ylim, dens_ylim,
+    scatter_stride=None, true_ls="-.", true_color=COLOR_TRUE, true_lw=3.0,
+    true_alpha=1.0, scatter_color=None, scatter_size=36, show_labels=True,
+    legend_colors=None,
+):
     plt.rcParams.update({
         "font.family": "serif", "font.serif": ["Times New Roman", "Times"],
         "mathtext.fontset": "stix", "font.size": 15, "pdf.fonttype": 42,
@@ -133,28 +139,41 @@ def make_figure(w, x_samples, color, model_label, out_path, ylim, dens_ylim):
     x_true = np.linspace(LOW, HIGH, 500)
 
     fig, ax = plt.subplots(figsize=(7.2, 4.6), dpi=150)
+    if scatter_stride is not None:
+        order = np.argsort(x_samples)
+        x_sc = x_samples[order][::scatter_stride]
+        ax.scatter(
+            x_sc, phi(x_sc),
+            s=scatter_size, c=scatter_color or color, alpha=0.95,
+            linewidths=0, zorder=3,
+            label="Samples",
+        )
     ax.plot(
         x_true, phi(x_true),
-        color=COLOR_TRUE, lw=3.0, ls="-",
+        color=true_color, lw=true_lw, ls=true_ls, alpha=true_alpha,
         label=r"True $\varphi(x)=\sin x$",
-        zorder=2,
+        zorder=5 if scatter_stride is not None else 2,
     )
     ax.plot(
         x_true, predict(w, x_true),
         color=color, lw=2.2,
         label=model_label,
-        zorder=3,
+        zorder=6 if scatter_stride is not None else 4,
     )
-    style_axes(ax, ylim)
+    style_axes(ax, ylim, show_labels=show_labels)
     plot_sample_hist(ax, x_samples, color, dens_ylim)
-    ax.legend(
+    legend = ax.legend(
         loc="upper left",
         frameon=True,
         fancybox=False,
         edgecolor="#D0D0D0",
         framealpha=0.95,
-        handlelength=2.2,
+        handlelength=2.8,
     )
+    if legend_colors:
+        for text, text_color in zip(legend.get_texts(), legend_colors):
+            if text_color is not None:
+                text.set_color(text_color)
     fig.tight_layout()
     fig.savefig(out_path, dpi=150, bbox_inches="tight", facecolor="white")
     plt.close(fig)
@@ -192,6 +211,22 @@ make_figure(
     out_path="compare_fit_uniform.pdf",
     ylim=ylim,
     dens_ylim=dens_ylim,
+)
+make_figure(
+    w_uni, x_uni, COLOR_UNIFORM,
+    model_label=rf"Uniform fit: $p(x)={w_uni[0]:.2f}+{w_uni[1]:.2f}x$",
+    out_path="single_fit.pdf",
+    ylim=ylim,
+    dens_ylim=dens_ylim,
+    scatter_stride=100,
+    show_labels=False,
+    true_ls=(0, (2, 2)),
+    true_color="#D62728",
+    true_alpha=0.75,
+    true_lw=2.5,
+    scatter_color="#3A1010",
+    scatter_size=50,
+    legend_colors=(None, "#D62728", COLOR_UNIFORM),
 )
 make_figure(
     w_gauss, x_gauss, COLOR_GAUSSIAN,
