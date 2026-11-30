@@ -82,7 +82,7 @@ def draw_comparison(x, y, rows, threshold, parent_weights):
         "mathtext.fontset": "stix", "font.size": 10, "pdf.fonttype": 42,
         "axes.spines.top": False, "axes.spines.right": False,
     })
-    ink, samples, fit, cut, accent = "#242B30", "#242B30", "#23688E", "#68727A", "#733E77"
+    ink, samples, fit, cut, accent = "#242B30", "#242B30", "#23688E", "#7A4578", "#733E77"
     parent_color = "#A05B33"
     figures = []
     grid = np.linspace(x[0], x[-1], 450)
@@ -93,7 +93,7 @@ def draw_comparison(x, y, rows, threshold, parent_weights):
                markersize=3.6, label="Samples"),
         Line2D([], [], color=parent_color, linestyle="--", label="Previous fit"),
         Line2D([], [], color=fit, label="Local fits"),
-        Line2D([], [], color=cut, linestyle=":", label="Split"),
+        Line2D([], [], color=cut, linestyle=(0, (1.1, 1.35)), label="Split"),
         # Line2D([], [], color=accent, label="Curve error"),
     ]
 
@@ -112,7 +112,8 @@ def draw_comparison(x, y, rows, threshold, parent_weights):
                 w = piece["w"]
                 ax.plot(xx, w[0] + w[1] * xx, color=fit, linewidth=1.6, zorder=4)
                 if i < len(pieces) - 1:
-                    ax.axvline(high, color=cut, linestyle=":", linewidth=0.9, zorder=1)
+                    ax.axvline(high, color=cut, linestyle=(0, (1.1, 1.35)),
+                               linewidth=1.25, zorder=1)
             # ax.vlines(x_error, fitted, np.sin(x_error), color=accent, linewidth=1.6, zorder=5)
             stage = "one split" if row == 0 else "second split"
             letter = "abcd"[2 * row + column]
@@ -169,8 +170,8 @@ def main():
                   f"sample error={sample_error:.6f}, curve error={curve_error:.6f}")
 
     for letter, fig in draw_comparison(x, y, (first, final), threshold, parent_weights):
-        fig.savefig(args.output_dir / f"sin_split_{letter}.pdf")
-        fig.savefig(args.output_dir / f"sin_split_{letter}.png", dpi=300)
+        fig.savefig(args.output_dir / f"sin_split_{letter}_v3.pdf")
+        fig.savefig(args.output_dir / f"sin_split_{letter}_v3.png", dpi=300)
         plt.close(fig)
 
 

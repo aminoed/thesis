@@ -4,7 +4,7 @@ import numpy as np
 import pandas as pd
 from scipy.integrate import solve_ivp
 import matplotlib.pyplot as plt
-from matplotlib.ticker import AutoMinorLocator, MultipleLocator
+from matplotlib.ticker import AutoMinorLocator, MaxNLocator, MultipleLocator
 
 g = 9.81
 R = 0.1
@@ -249,7 +249,7 @@ with plt.rc_context(plot_style):
         "mathtext.fontset": "stix", "font.size": 10, "pdf.fonttype": 42,
         "axes.spines.top": False, "axes.spines.right": False,
         })
-        fig, ax = plt.subplots(figsize=(6.0, 4.5), layout="constrained")
+        fig, ax = plt.subplots(figsize=(16.0, 4.5), layout="constrained")
 
         if j == 2:
             ax.axhline(
@@ -259,17 +259,15 @@ with plt.rc_context(plot_style):
                 linewidth=1.8,
                 zorder=1,
             )
-            ax.annotate(
-                "Target: 1 m",
-                xy=(0.98, TARGET_HEIGHT),
-                xycoords=ax.get_yaxis_transform(),
-                xytext=(0, 10),
-                textcoords="offset points",
-                ha="right", va="bottom",
-                fontsize=13, color="#202020",
-            )
-            ax.yaxis.set_major_locator(MultipleLocator(0.5))
-
+            # ax.annotate(
+            #     "Target: 1 m",
+            #     xy=(0.98, TARGET_HEIGHT),
+            #     xycoords=ax.get_yaxis_transform(),
+            #     xytext=(0, 10),
+            #     textcoords="offset points",
+            #     ha="right", va="bottom",
+            #     fontsize=13, color="#202020",
+            # )
         ax.plot(
             ts, true_traj[:, j],
             color="#326A9F",
@@ -289,12 +287,15 @@ with plt.rc_context(plot_style):
             zorder=3,
         )
 
-        ax.set_xlabel(r"$t$ (s)")
-        ax.set_ylabel(ylabel)
+        if j >=9:
+            ax.set_xlabel(r"$t$ (s)")
+        # ax.set_ylabel(ylabel)
         ax.set_xlim(ts[0] - 0.08, ts[-1] + 0.08)
         ax.margins(y=0.12)
         ax.xaxis.set_major_locator(MultipleLocator(1.0))
         ax.xaxis.set_minor_locator(AutoMinorLocator(2))
+        # nbins is the max number of intervals, so 2 intervals → 3 tick labels.
+        ax.yaxis.set_major_locator(MaxNLocator(nbins=2, min_n_ticks=3))
         ax.yaxis.set_minor_locator(AutoMinorLocator(2))
         ax.tick_params(which="major", length=4, width=0.8)
         ax.tick_params(which="minor", length=2, width=0.6)
@@ -302,16 +303,16 @@ with plt.rc_context(plot_style):
             which="major", color="#DCE1E7", linewidth=0.6,
             linestyle="--", alpha=0.8,
         )
-        if j == 0:
-            ax.legend(
-                loc="lower center",
-                bbox_to_anchor=(0.5, 1.01),
-                ncol=2,
-                handlelength=1.3,
-                handletextpad=0.5,
-                columnspacing=1.0,
-                borderaxespad=0.0,
-            )
+        # if j == 0:
+        #     ax.legend(
+        #         loc="lower center",
+        #         bbox_to_anchor=(0.5, 1.01),
+        #         ncol=2,
+        #         handlelength=1.3,
+        #         handletextpad=0.5,
+        #         columnspacing=1.0,
+        #         borderaxespad=0.0,
+        #     )
 
         fig.savefig(f"{filename}.png", dpi=300)
         fig.savefig(f"{filename}.pdf")

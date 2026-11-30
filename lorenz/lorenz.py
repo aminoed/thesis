@@ -125,7 +125,7 @@ def plot_lorenz():
                 true_traj[:, j],
                 color=TRUE_COLOR,
                 linewidth=3.0,
-                label="ODE Solution",
+                label="True Trajectory",
                 zorder=2,
             )
             ax.plot(
@@ -137,7 +137,7 @@ def plot_lorenz():
                 markersize=1.5,
                 markerfacecolor="white",
                 markeredgewidth=1.2,
-                label="PAC Estimation",
+                label="PAC Prediction",
                 zorder=3,
             )
 

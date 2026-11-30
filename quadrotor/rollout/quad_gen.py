@@ -206,7 +206,7 @@ plt.rcParams.update({
     "mathtext.fontset": "stix", "font.size": 10, "pdf.fonttype": 42,
     "axes.spines.top": False, "axes.spines.right": False,
 })
-fig, ax = plt.subplots(figsize=(4, 3))
+fig, ax = plt.subplots(figsize=(6.5, 3))
 for col in run_cols:
     ax.plot(ts, df[col], color=COLOR_TRAJ, alpha=0.18, linewidth=0.7, zorder=1)
 
@@ -246,4 +246,5 @@ fig.tight_layout()
 fig.subplots_adjust(left=0.14) 
 
 fig.savefig("height.pdf", bbox_inches="tight")
+fig.savefig("height.png", dpi=300)
 plt.show()
