@@ -200,7 +200,7 @@ def plot_height():
             zorder=3,
         )
         ax.set_xlabel(r"$t$ (s)")
-        ax.set_ylabel(r"$x_{3}$ (m)")
+        ax.set_ylabel("Height (m)")
         ax.set_xlim(0, 5.0)
         ax.margins(y=0.12)
         ax.xaxis.set_major_locator(MultipleLocator(0.5))
@@ -216,15 +216,15 @@ def plot_height():
             linestyle="--",
             alpha=0.8,
         )
-        ax.legend(
-            loc="lower center",
-            bbox_to_anchor=(0.5, 1.01),
-            ncol=2,
-            handlelength=1.3,
-            handletextpad=0.5,
-            columnspacing=1.0,
-            borderaxespad=0.0,
-        )
+        # ax.legend(
+        #     loc="lower center",
+        #     bbox_to_anchor=(0.5, 1.01),
+        #     ncol=2,
+        #     handlelength=1.3,
+        #     handletextpad=0.5,
+        #     columnspacing=1.0,
+        #     borderaxespad=0.0,
+        # )
         fig.savefig("quadrotor_height_dt0.025.pdf", bbox_inches="tight")
         fig.savefig("quadrotor_height_dt0.025.png", bbox_inches="tight")
         plt.close(fig)

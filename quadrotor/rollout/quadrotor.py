@@ -4,7 +4,7 @@ import numpy as np
 import pandas as pd
 from scipy.integrate import solve_ivp
 import matplotlib.pyplot as plt
-from matplotlib.ticker import AutoMinorLocator, MaxNLocator, MultipleLocator
+from matplotlib.ticker import AutoMinorLocator, FuncFormatter, MaxNLocator, MultipleLocator
 
 g = 9.81
 R = 0.1
@@ -242,8 +242,69 @@ state_ylabels = [
 ]
 state_filenames = [f"x{j+1}" for j in range(12)]
 
+def format_time_axis(value, _pos):
+    second = round(value)
+    if abs(value - second) < 1e-6 and second in (0, 1, 2, 3, 4, 5):
+        return str(second)
+    return ""
+
 with plt.rc_context(plot_style):
     for j, ylabel, filename in zip(range(12), state_ylabels, state_filenames):
+        if j == 2:
+            fig, ax = plt.subplots(figsize=(6.0, 4.5), layout="constrained")
+            ax.axhline(
+                TARGET_HEIGHT,
+                color="#202020",
+                linestyle=(0, (5, 4)),
+                linewidth=1.4,
+                zorder=1,
+            )
+            ax.plot(
+                ts, true_traj[:, j],
+                color="#326A9F",
+                linewidth=3.0,
+                label="True Trajectory",
+                zorder=2,
+            )
+            ax.plot(
+                ts, pac_traj[:, j],
+                color="#D97732",
+                linestyle="none",
+                marker="o",
+                markersize=1.5,
+                markerfacecolor="white",
+                markeredgewidth=1.2,
+                label="PAC Prediction",
+                zorder=3,
+            )
+            ax.set_xlabel(r"$t$ (s)")
+            ax.set_ylabel("Height (m)")
+            ax.set_xlim(0, 5.0)
+            ax.margins(y=0.12)
+            ax.xaxis.set_major_locator(MultipleLocator(0.5))
+            ax.xaxis.set_major_formatter(FuncFormatter(format_time_axis))
+            ax.yaxis.set_major_locator(MultipleLocator(0.5))
+            ax.yaxis.set_minor_locator(AutoMinorLocator(2))
+            ax.tick_params(which="major", length=4, width=0.8)
+            ax.tick_params(which="minor", length=2, width=0.6)
+            ax.grid(
+                which="major", color="#DCE1E7", linewidth=0.6,
+                linestyle="--", alpha=0.8,
+            )
+            # ax.legend(
+            #     loc="lower center",
+            #     bbox_to_anchor=(0.5, 1.01),
+            #     ncol=2,
+            #     handlelength=1.3,
+            #     handletextpad=0.5,
+            #     columnspacing=1.0,
+            #     borderaxespad=0.0,
+            # )
+            fig.savefig(f"{filename}.png", dpi=300, bbox_inches="tight")
+            fig.savefig(f"{filename}.pdf", bbox_inches="tight")
+            plt.close(fig)
+            continue
+
         plt.rcParams.update({
         "font.family": "serif", "font.serif": ["Times New Roman", "Times"],
         "mathtext.fontset": "stix", "font.size": 10, "pdf.fonttype": 42,
@@ -251,23 +312,6 @@ with plt.rc_context(plot_style):
         })
         fig, ax = plt.subplots(figsize=(16.0, 4.5), layout="constrained")
 
-        if j == 2:
-            ax.axhline(
-                TARGET_HEIGHT,
-                color="red",
-                linestyle=(0, (5, 4)),
-                linewidth=1.8,
-                zorder=1,
-            )
-            # ax.annotate(
-            #     "Target: 1 m",
-            #     xy=(0.98, TARGET_HEIGHT),
-            #     xycoords=ax.get_yaxis_transform(),
-            #     xytext=(0, 10),
-            #     textcoords="offset points",
-            #     ha="right", va="bottom",
-            #     fontsize=13, color="#202020",
-            # )
         ax.plot(
             ts, true_traj[:, j],
             color="#326A9F",

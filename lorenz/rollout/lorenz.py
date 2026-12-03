@@ -9,7 +9,7 @@ rng = np.random.default_rng(91723)
 x_min = np.array([-19, -24, 5])
 x_max = np.array([19, 24, 46])
 dt = 0.001
-T = 7
+T = 5
 n_steps = int(round(T / dt))
 RECOMPUTE = False  # True: re-run rollouts; False: plot from CSV only
 

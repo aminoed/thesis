@@ -3,22 +3,22 @@ import json
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
-from matplotlib.ticker import AutoMinorLocator, MultipleLocator
+from matplotlib.ticker import AutoMinorLocator, FuncFormatter, MultipleLocator
 from scipy.integrate import odeint
 
-Range = 5.0
+x1_low, x1_high = -2.5, 2.5
+x2_low, x2_high = -3.0, 3.0
 rng = np.random.default_rng(0)
-dt = 0.05
-t_end = 25.0  # rollout horizon for plots
+dt = 0.01
+t_end = 5.0  # rollout horizon for plots
 x_init = [-1.8, -1.5]
-eps_star = [0.05, 0.1]  # same as main
-x_min = np.array([-3.0, -3.0])
-x_max = np.array([3.0, 3.0])
+OUTPUT = 0
+eps_star = [0.0005, 0.001]  # same as main
 RECOMPUTE =  False  # True: re-run rollouts; False: plot from CSV only
 
 MODEL_PATHS = [
     "PAC_PIECE/"
-    f"pieces_a0.1_b1e-08_k10000_e0.05_m3_sresidual_range_NPAC449_y{j}.json"
+    f"pieces_a0.05_b0.1_k20000_e{0.0005 if j == 0 else 0.001}_m3_sresidual_range_NPAC253_y{j}.json"
     for j in range(2)
 ]
 
@@ -32,8 +32,11 @@ def ode_model(x, t):
 
 
 
-def sample_vanderpol(Range, n):
-   X = rng.uniform(-Range, Range, size=(n, 2))
+def sample_vanderpol(n):
+   x1 = rng.uniform(x1_low, x1_high, size=n)
+   x2 = rng.uniform(x2_low, x2_high, size=n)
+   X = np.column_stack((x1, x2))
+
    Y = np.array([Phi(xi) for xi in X])
    return X, Y
 
@@ -62,8 +65,8 @@ def select_piece(xs, pieces):
     #       tol is the tolerance parameter because sometimes the state will be out of the boundary we learned,
     #       and it can be adjusted to a greater number if the system throws the ValueError below (like 0.1)
     xs = np.asarray(xs, dtype=float).ravel()
-    tol = 0.1 * (x_max - x_min)
-    tol_vec = np.asarray(tol, dtype=float).ravel()
+    tol = 1e-5
+    # tol_vec = np.asarray(tol, dtype=float).ravel()
 
     d = len(xs)
     models = []
@@ -71,7 +74,7 @@ def select_piece(xs, pieces):
         select = True
         for i in range(d):
             lo, hi = p["bounds"][i]
-            tol = tol_vec[i]
+            # tol = tol_vec[i]
             if not (lo - tol <= xs[i] <= hi + tol):
                 select = False
                 break
@@ -88,7 +91,7 @@ def select_piece(xs, pieces):
             print(f"\n-- checking piece {p_idx} --")
             for i in range(d):
                 lo, hi = p["bounds"][i]
-                tol = tol_vec[i]
+                # tol = tol_vec[i]
                 if not (lo - tol <= xs[i] <= hi + tol):
                     print(f"[FAIL] dim={i}, xs={xs[i]:.6f}, "
                           f"range=[{lo:.6f},{hi:.6f}], tol={tol:.6f}")
@@ -115,6 +118,13 @@ def predict(xs, pieces):
             raise ValueError(f"w size ({w.size}) != input size + 1 ({xs.size + 1})")
         y_pred = float(w[0] + np.dot(w[1:], xs))
     return y_pred, p
+
+
+def format_time_axis(value, _pos):
+    second = round(value)
+    if abs(value - second) < 1e-6 and second in (0, 1, 2, 3, 4, 5):
+        return str(second)
+    return ""
 
 
 def plot_vanderpol():
@@ -178,11 +188,11 @@ def plot_vanderpol():
 
             ax.set_xlabel(r"$t$ (s)")
             ax.set_ylabel(rf"$x_{{{j + 1}}}$")
-            ax.set_xlim(0, ts[-1])
+            ax.set_xlim(0, 5.0)
             ax.margins(y=0.12)
-            ax.xaxis.set_major_locator(MultipleLocator(5.0))
+            ax.xaxis.set_major_locator(MultipleLocator(0.5))
+            ax.xaxis.set_major_formatter(FuncFormatter(format_time_axis))
             ax.yaxis.set_major_locator(MultipleLocator(1.0))
-            ax.xaxis.set_minor_locator(AutoMinorLocator(2))
             ax.yaxis.set_minor_locator(AutoMinorLocator(2))
             ax.tick_params(which="major", length=4, width=0.8)
             ax.tick_params(which="minor", length=2, width=0.6)
@@ -274,8 +284,8 @@ def plot_vanderpol():
         plt.close(fig)
 
 if RECOMPUTE:
-    n_samples = 10000
-    X, Y = sample_vanderpol(Range, n_samples)
+    n_samples = 20000
+    X, Y = sample_vanderpol(n_samples)
     pd.DataFrame(np.hstack((X, Y[:,0].reshape(-1,1))), columns=['x0', 'x1', 'y0']).to_csv(f"vanderpol_X_{n_samples}.csv", index=False)
     pd.DataFrame(np.hstack((X, Y[:,1].reshape(-1,1))), columns=['x0', 'x1', 'y1']).to_csv(f"vanderpol_Y_{n_samples}.csv", index=False)
     raise SystemExit

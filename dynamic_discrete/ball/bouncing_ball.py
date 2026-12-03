@@ -221,7 +221,10 @@ def plot_bounce_ball():
             )
 
             ax.set_xlabel(r"$t$ (s)")
-            ax.set_ylabel(rf"$x_{{{j + 1}}}$ ({state_units[j]})")
+            if j == 0:
+                ax.set_ylabel("Height (m)")
+            else:
+                ax.set_ylabel("Velocity (m/s)")
             ax.set_xlim(0, 5.0)
             ax.margins(y=0.12)
             ax.xaxis.set_major_locator(MultipleLocator(0.5))
@@ -236,16 +239,16 @@ def plot_bounce_ball():
                 linestyle="--",
                 alpha=0.8,
             )
-            if j == 0:
-                ax.legend(
-                    loc="lower center",
-                    bbox_to_anchor=(0.5, 1.01),
-                    ncol=2,
-                    handlelength=1.3,
-                    handletextpad=0.5,
-                    columnspacing=1.0,
-                    borderaxespad=0.0,
-                )
+            # if j == 0:
+            #     ax.legend(
+            #         loc="lower center",
+            #         bbox_to_anchor=(0.5, 1.01),
+            #         ncol=2,
+            #         handlelength=1.3,
+            #         handletextpad=0.5,
+            #         columnspacing=1.0,
+            #         borderaxespad=0.0,
+            #     )
             fig.savefig(f"bounce_ball_s{j + 1}.pdf", bbox_inches="tight")
             plt.close(fig)
 
