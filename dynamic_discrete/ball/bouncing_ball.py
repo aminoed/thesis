@@ -172,9 +172,9 @@ def plot_bounce_ball():
         "ytick.labelsize": 24,
         "legend.fontsize": 17,
         "legend.frameon": False,
-        "figure.facecolor": "white",
-        "axes.facecolor": "white",
-        "savefig.facecolor": "white",
+        "figure.facecolor": "none",
+        "axes.facecolor": "none",
+        "savefig.facecolor": "none",
         "pdf.fonttype": 42,
     }
 
@@ -250,6 +250,7 @@ def plot_bounce_ball():
             #         borderaxespad=0.0,
             #     )
             fig.savefig(f"bounce_ball_s{j + 1}.pdf", bbox_inches="tight")
+            fig.savefig(f"bounce_ball_s{j + 1}.png", bbox_inches="tight")
             plt.close(fig)
 
 

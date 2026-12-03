@@ -120,9 +120,9 @@ def plot_vanderpol():
         "ytick.labelsize": 24,
         "legend.fontsize": 17,
         "legend.frameon": False,
-        "figure.facecolor": "white",
-        "axes.facecolor": "white",
-        "savefig.facecolor": "white",
+        "figure.facecolor": "none",
+        "axes.facecolor": "none",
+        "savefig.facecolor": "none",
         "pdf.fonttype": 42,
     }
 
@@ -179,6 +179,7 @@ def plot_vanderpol():
             #         borderaxespad=0.0,
             #     )
             fig.savefig(f"vanderpol_s{j + 1}.pdf", bbox_inches="tight")
+            fig.savefig(f"vanderpol_s{j + 1}.png", bbox_inches="tight")
             plt.close(fig)
 
         # s1 vs s2
@@ -246,12 +247,9 @@ def plot_vanderpol():
         )
         
         fig.savefig("vanderpol.pdf", bbox_inches="tight")
+        fig.savefig("vanderpol.png", bbox_inches="tight")
         plt.close(fig)
 
-
-global x_min, x_max
-x_min = np.array([-Range_high, Range_low, 0.0])
-x_max = np.array([Range_high, Range_high, 5.0])
 
 dt = 0.01       
 x_init = [-1.8, -1.5]

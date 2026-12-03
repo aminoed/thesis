@@ -153,9 +153,9 @@ def plot_vanderpol():
         "ytick.labelsize": 24,
         "legend.fontsize": 17,
         "legend.frameon": False,
-        "figure.facecolor": "white",
-        "axes.facecolor": "white",
-        "savefig.facecolor": "white",
+        "figure.facecolor": "none",
+        "axes.facecolor": "none",
+        "savefig.facecolor": "none",
         "pdf.fonttype": 42,
         "axes.spines.top": False,
         "axes.spines.right": False,
@@ -213,6 +213,7 @@ def plot_vanderpol():
             #         columnspacing=1.0,
             #         borderaxespad=0.0,
             #     )
+            fig.savefig(f"vanderpol_s{j + 1}.png", bbox_inches="tight")
             fig.savefig(f"vanderpol_s{j + 1}.pdf", bbox_inches="tight")
             plt.close(fig)
 
@@ -280,6 +281,7 @@ def plot_vanderpol():
         #     columnspacing=1.0,
         #     borderaxespad=0.0,
         # )
+        fig.savefig("vanderpol.png", bbox_inches="tight")
         fig.savefig("vanderpol.pdf", bbox_inches="tight")
         plt.close(fig)
 

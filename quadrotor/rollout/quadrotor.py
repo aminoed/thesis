@@ -167,8 +167,6 @@ models = [load_model(path) for path in MODEL_PATHS]
 for i in range(len(models)):
     print(f"len(models[{i}]): {len(models[i])}") 
 initial_state = np.zeros(12)
-initial_state[:6] = rng.uniform(-0.4, 0.4, size=6)
-initial_state[6:] = rng.uniform(-0.02, 0.02, size=6)
 
 x0 = np.asarray(initial_state, dtype=float).copy()
 x1 = x0.copy()
@@ -231,9 +229,9 @@ plot_style = {
     "ytick.labelsize": 24,
     "legend.fontsize": 17,
     "legend.frameon": False,
-    "figure.facecolor": "white",
-    "axes.facecolor": "white",
-    "savefig.facecolor": "white",
+    "figure.facecolor": "none",
+    "axes.facecolor": "none",
+    "savefig.facecolor": "none",
     "pdf.fonttype": 42,
 }
 
@@ -300,7 +298,7 @@ with plt.rc_context(plot_style):
             #     columnspacing=1.0,
             #     borderaxespad=0.0,
             # )
-            fig.savefig(f"{filename}.png", dpi=300, bbox_inches="tight")
+            fig.savefig(f"{filename}.png", bbox_inches="tight")
             fig.savefig(f"{filename}.pdf", bbox_inches="tight")
             plt.close(fig)
             continue
@@ -358,8 +356,8 @@ with plt.rc_context(plot_style):
         #         borderaxespad=0.0,
         #     )
 
-        fig.savefig(f"{filename}.png", dpi=300)
-        fig.savefig(f"{filename}.pdf")
+        fig.savefig(f"{filename}.png", bbox_inches="tight")
+        fig.savefig(f"{filename}.pdf", bbox_inches="tight")
 
 
 # Compare one full 12-output PAC step with an ODE step on the SAME states.
@@ -385,4 +383,6 @@ pd.DataFrame({"pac_ms": pac_ms, "ode_ms": ode_ms}).to_csv(
     "quadrotor_step_times.csv", index=False)
 print(timing_summary.to_string(index=False, float_format=lambda v: f"{v:.6g}"))
 
+fig.savefig("quadrotor.png", bbox_inches="tight")
+fig.savefig("quadrotor.pdf", bbox_inches="tight")
 plt.show()

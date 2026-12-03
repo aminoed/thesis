@@ -119,9 +119,9 @@ def plot_lorenz():
         "ytick.labelsize": 24,
         "legend.fontsize": 17,
         "legend.frameon": False,
-        "figure.facecolor": "white",
-        "axes.facecolor": "white",
-        "savefig.facecolor": "white",
+        "figure.facecolor": "none",
+        "axes.facecolor": "none",
+        "savefig.facecolor": "none",
         "pdf.fonttype": 42,
     }
 
@@ -178,6 +178,7 @@ def plot_lorenz():
             #         borderaxespad=0.0,
             #     )
             fig.savefig(f"lorenz_s{j + 1}.pdf", bbox_inches="tight")
+            fig.savefig(f"lorenz_s{j + 1}.png", bbox_inches="tight")
             plt.close(fig)
 
         fig, ax = plt.subplots(figsize=FIG_SIZE, layout="constrained")
@@ -218,6 +219,7 @@ def plot_lorenz():
             alpha=0.8,
         )
         fig.savefig("lorenz.pdf", bbox_inches="tight")
+        fig.savefig("lorenz.png", bbox_inches="tight")
         plt.close(fig)
 
 x_init = [-4.3, -6.5, 21.5]

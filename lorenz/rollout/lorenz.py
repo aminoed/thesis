@@ -165,9 +165,9 @@ plot_style = {
     "ytick.labelsize": 24,
     "legend.fontsize": 17,
     "legend.frameon": False,
-    "figure.facecolor": "white",
-    "axes.facecolor": "white",
-    "savefig.facecolor": "white",
+    "figure.facecolor": "none",
+    "axes.facecolor": "none",
+    "savefig.facecolor": "none",
     "pdf.fonttype": 42,
     "axes.spines.top": False,
     "axes.spines.right": False,
@@ -225,6 +225,7 @@ with plt.rc_context(plot_style):
             #         borderaxespad=0.0,
             #     )
             fig.savefig(f"lorenz_{filename}.pdf", bbox_inches="tight")
+            fig.savefig(f"lorenz_{filename}.png", bbox_inches="tight")
             plt.close(fig)
 
         # s1 vs s2
@@ -288,4 +289,5 @@ with plt.rc_context(plot_style):
         #     borderaxespad=0.0,
         # )
         fig.savefig("lorenz.pdf", bbox_inches="tight")
+        fig.savefig("lorenz.png", bbox_inches="tight")
         plt.close(fig)

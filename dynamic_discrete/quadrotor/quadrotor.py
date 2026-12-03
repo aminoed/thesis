@@ -164,9 +164,9 @@ def plot_height():
         "ytick.labelsize": 24,
         "legend.fontsize": 17,
         "legend.frameon": False,
-        "figure.facecolor": "white",
-        "axes.facecolor": "white",
-        "savefig.facecolor": "white",
+        "figure.facecolor": "none",
+        "axes.facecolor": "none",
+        "savefig.facecolor": "none",
         "pdf.fonttype": 42,
     }
 
