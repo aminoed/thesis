@@ -1,6 +1,6 @@
 from scipy.integrate import odeint
 import matplotlib.pyplot as plt
-from matplotlib.ticker import AutoMinorLocator, FormatStrFormatter, MultipleLocator
+from matplotlib.ticker import AutoMinorLocator, FuncFormatter, MultipleLocator
 
 import numpy as np
 import pandas as pd
@@ -85,6 +85,13 @@ def predict(xs, pieces):
     return y_pred, p
 
 
+def format_time_axis(value, _pos):
+    second = round(value)
+    if abs(value - second) < 1e-6 and second in (0, 1, 2, 3, 4, 5):
+        return str(second)
+    return ""
+
+
 def plot_lorenz():
     TRUE_COLOR = "#326A9F"
     PAC_COLOR = "#D97732"
@@ -145,14 +152,11 @@ def plot_lorenz():
 
             ax.set_xlabel(r"$t$ (s)")
             ax.set_ylabel(rf"$x_{{{j + 1}}}$")
-            # Use nominal horizon (not ts[-1]≈0.499…) so the 0.5 s tick is shown
             ax.set_xlim(0, 5)
             ax.margins(y=0.12)
-            # Major labels every 0.5 s; 0.1 s labels overlap at fontsize 24.
             ax.xaxis.set_major_locator(MultipleLocator(0.5))
-            ax.xaxis.set_major_formatter(FormatStrFormatter("%g"))
+            ax.xaxis.set_major_formatter(FuncFormatter(format_time_axis))
             ax.yaxis.set_major_locator(MultipleLocator(y_ticks[j]))
-            ax.xaxis.set_minor_locator(AutoMinorLocator(5))
             ax.yaxis.set_minor_locator(AutoMinorLocator(2))
             ax.tick_params(which="major", length=4, width=0.8)
             ax.tick_params(which="minor", length=2, width=0.6)

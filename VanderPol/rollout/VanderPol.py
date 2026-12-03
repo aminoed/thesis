@@ -6,7 +6,7 @@ import pandas as pd
 from matplotlib.ticker import AutoMinorLocator, MultipleLocator
 from scipy.integrate import odeint
 
-Range = 3.0
+Range = 5.0
 rng = np.random.default_rng(0)
 dt = 0.05
 t_end = 25.0  # rollout horizon for plots
@@ -307,12 +307,12 @@ for i in range(n_steps):
 
     # Same interval split as main: [0,1), [1,2), [2,3]
     t = (i + 1) * dt
-    if t > 3.0:
+    if t > 5.0:
         continue
     err = np.abs(x0 - x1)
-    if t < 1:
+    if t < 1.5:
         err1.append(err); eps1.append(epss)
-    elif t < 2:
+    elif t < 3.5:
         err2.append(err); eps2.append(epss)
     else:
         err3.append(err); eps3.append(epss)
@@ -323,9 +323,9 @@ true_traj = np.asarray(true_traj)
 
 rows = []
 for name, err_list, eps_list in [
-    ("[0,1)", err1, eps1),
-    ("[1,2)", err2, eps2),
-    ("[2,3]", err3, eps3),
+    ("[0,1.5)", err1, eps1),
+    ("[1.5,3.5)", err2, eps2),
+    ("[3.5,5.0)", err3, eps3),
 ]:
     err = np.asarray(err_list)
     eps = np.asarray(eps_list)

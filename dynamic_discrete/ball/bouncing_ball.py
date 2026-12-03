@@ -3,7 +3,7 @@ import json
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
-from matplotlib.ticker import AutoMinorLocator, MultipleLocator
+from matplotlib.ticker import AutoMinorLocator, FuncFormatter, MultipleLocator
 
 rng = np.random.default_rng(0)
 
@@ -141,6 +141,13 @@ def predict(xs, pieces):
     return y_pred, p
 
 
+def format_time_axis(value, _pos):
+    second = round(value)
+    if abs(value - second) < 1e-6 and second in (0, 1, 2, 3, 4, 5):
+        return str(second)
+    return ""
+
+
 def plot_bounce_ball():
     TRUE_COLOR = "#326A9F"
     PAC_COLOR = "#D97732"
@@ -215,11 +222,10 @@ def plot_bounce_ball():
 
             ax.set_xlabel(r"$t$ (s)")
             ax.set_ylabel(rf"$x_{{{j + 1}}}$ ({state_units[j]})")
-            # Use nominal horizon (not ts[-1]≈4.999…) so the 5 s tick is shown
             ax.set_xlim(0, 5.0)
             ax.margins(y=0.12)
-            ax.xaxis.set_major_locator(MultipleLocator(1.0))
-            ax.xaxis.set_minor_locator(AutoMinorLocator(2))
+            ax.xaxis.set_major_locator(MultipleLocator(0.5))
+            ax.xaxis.set_major_formatter(FuncFormatter(format_time_axis))
             ax.yaxis.set_minor_locator(AutoMinorLocator(2))
             ax.tick_params(which="major", length=4, width=0.8)
             ax.tick_params(which="minor", length=2, width=0.6)

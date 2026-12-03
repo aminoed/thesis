@@ -3,7 +3,7 @@ import json
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
-from matplotlib.ticker import AutoMinorLocator, MultipleLocator
+from matplotlib.ticker import AutoMinorLocator, FuncFormatter, MultipleLocator
 from scipy.integrate import odeint
 
 Range_high = 2.0
@@ -87,6 +87,13 @@ def predict(xs, pieces):
     return y_pred, p
 
 
+def format_time_axis(value, _pos):
+    second = round(value)
+    if abs(value - second) < 1e-6 and second in (0, 1, 2, 3, 4, 5):
+        return str(second)
+    return ""
+
+
 def plot_vanderpol():
     TRUE_COLOR = "#326A9F"
     PAC_COLOR = "#D97732"
@@ -146,12 +153,11 @@ def plot_vanderpol():
 
             ax.set_xlabel(r"$t$ (s)")
             ax.set_ylabel(rf"$x_{{{j + 1}}}$")
-            # Model time bound is ~2.99996; keep display horizon at 3 so tick 3.0 shows.
             ax.set_xlim(0, 5.0)
             ax.margins(y=0.12)
             ax.xaxis.set_major_locator(MultipleLocator(0.5))
+            ax.xaxis.set_major_formatter(FuncFormatter(format_time_axis))
             ax.yaxis.set_major_locator(MultipleLocator(1.0))
-            ax.xaxis.set_minor_locator(AutoMinorLocator(2))
             ax.yaxis.set_minor_locator(AutoMinorLocator(2))
             ax.tick_params(which="major", length=4, width=0.8)
             ax.tick_params(which="minor", length=2, width=0.6)
