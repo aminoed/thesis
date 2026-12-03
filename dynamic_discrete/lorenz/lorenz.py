@@ -202,6 +202,23 @@ def plot_lorenz():
             label="PAC Prediction",
             zorder=3,
         )
+        ax.plot(
+            true_traj[0, 0],
+            true_traj[0, 1],
+            color="#404040",
+            linestyle="none",
+            marker="o",
+            markersize=8,
+            zorder=4,
+        )
+        ax.annotate(
+            r"$t = 0$",
+            xy=(true_traj[0, 0], true_traj[0, 1]),
+            xytext=(-40, -20),
+            textcoords="offset points",
+            fontsize=20,
+            color="#303741",
+        )
         ax.set_xlabel(r"$x_{1}$")
         ax.set_ylabel(r"$x_{2}$")
         ax.margins(0.12)

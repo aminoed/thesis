@@ -3,7 +3,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 import json
-from matplotlib.ticker import AutoMinorLocator, MultipleLocator
+from matplotlib.ticker import AutoMinorLocator, FuncFormatter, MultipleLocator
 
 rng = np.random.default_rng(91723)
 x_min = np.array([-19, -24, 5])
@@ -144,77 +144,89 @@ for j, name in enumerate(state_names):
     trajectory[f"abs_error_{name}"] = abs_error[:, j]
 pd.DataFrame(trajectory).to_csv("lorenz_trajectory.csv", index=False)
 
-plot_style = {
-    "font.family": "serif",
-    "font.serif": ["Times New Roman", "Times"],
-    "mathtext.fontset": "stix",
-    "font.size": 24,
-    "axes.labelsize": 28,
-    "axes.labelpad": 8,
-    "axes.edgecolor": "#202020",
-    "axes.labelcolor": "#303741",
-    "axes.linewidth": 1.1,
-    "axes.spines.top": False,
-    "axes.spines.right": False,
-    "axes.axisbelow": True,
-    "xtick.color": "#202020",
-    "ytick.color": "#202020",
-    "xtick.direction": "out",
-    "ytick.direction": "out",
-    "xtick.labelsize": 24,
-    "ytick.labelsize": 24,
-    "legend.fontsize": 17,
-    "legend.frameon": False,
-    "figure.facecolor": "none",
-    "axes.facecolor": "none",
-    "savefig.facecolor": "none",
-    "pdf.fonttype": 42,
-    "axes.spines.top": False,
-    "axes.spines.right": False,
-}
+def format_time_axis(value, _pos):
+    second = round(value)
+    if abs(value - second) < 1e-6 and second in (0, 1, 2, 3, 4, 5):
+        return str(second)
+    return ""
 
-state_ylabels = [rf"$x_{{{j+1}}}$" for j in range(3)]
-state_filenames = [f"s{j+1}" for j in range(3)]
-y_ticks = (5.0, 10.0, 5.0)
 
-with plt.rc_context(plot_style):
-        for j, ylabel, filename in zip(range(3), state_ylabels, state_filenames):
-            fig, ax = plt.subplots(figsize=(6.0, 4.5), layout="constrained")
+def plot_lorenz():
+    TRUE_COLOR = "#326A9F"
+    PAC_COLOR = "#D97732"
+    FIG_SIZE = (6.0, 4.5)
+    y_ticks = (5.0, 10.0, 10.0)
+
+    plot_style = {
+        "font.family": "serif",
+        "font.serif": ["Times New Roman", "Times"],
+        "mathtext.fontset": "stix",
+        "font.size": 24,
+        "axes.labelsize": 28,
+        "axes.labelpad": 8,
+        "axes.edgecolor": "#202020",
+        "axes.labelcolor": "#303741",
+        "axes.linewidth": 1.1,
+        "axes.spines.top": False,
+        "axes.spines.right": False,
+        "axes.axisbelow": True,
+        "xtick.color": "#202020",
+        "ytick.color": "#202020",
+        "xtick.direction": "out",
+        "ytick.direction": "out",
+        "xtick.labelsize": 24,
+        "ytick.labelsize": 24,
+        "legend.fontsize": 17,
+        "legend.frameon": False,
+        "figure.facecolor": "none",
+        "axes.facecolor": "none",
+        "savefig.facecolor": "none",
+        "pdf.fonttype": 42,
+    }
+
+    with plt.rc_context(plot_style):
+        for j in range(3):
+            fig, ax = plt.subplots(figsize=FIG_SIZE, layout="constrained")
 
             ax.plot(
                 ts,
                 true_traj[:, j],
-                color="#326A9F",
+                color=TRUE_COLOR,
                 linewidth=3.0,
-                label="ODE Solution",
+                label="True Trajectory",
                 zorder=2,
             )
             ax.plot(
                 ts,
                 pac_traj[:, j],
-                color="#D97732",
+                color=PAC_COLOR,
                 linestyle="none",
                 marker="o",
                 markersize=1.5,
                 markerfacecolor="white",
                 markeredgewidth=1.2,
-                label="PAC Estimation",
+                label="PAC Prediction",
                 zorder=3,
             )
+
             ax.set_xlabel(r"$t$ (s)")
-            ax.set_ylabel(ylabel)
-            ax.set_xlim(0, ts[-1])
+            ax.set_ylabel(rf"$x_{{{j + 1}}}$")
+            ax.set_xlim(0, 5)
             ax.margins(y=0.12)
-            ax.xaxis.set_major_locator(MultipleLocator(1.0))
+            ax.xaxis.set_major_locator(MultipleLocator(0.5))
+            ax.xaxis.set_major_formatter(FuncFormatter(format_time_axis))
             ax.yaxis.set_major_locator(MultipleLocator(y_ticks[j]))
-            ax.xaxis.set_minor_locator(AutoMinorLocator(2))
             ax.yaxis.set_minor_locator(AutoMinorLocator(2))
             ax.tick_params(which="major", length=4, width=0.8)
             ax.tick_params(which="minor", length=2, width=0.6)
             ax.grid(
-                which="major", color="#DCE1E7", linewidth=0.6, linestyle="--", alpha=0.8
+                which="major",
+                color="#DCE1E7",
+                linewidth=0.6,
+                linestyle="--",
+                alpha=0.8,
             )
-            # if j == 1:
+            # if j == 0:
             #     ax.legend(
             #         loc="lower center",
             #         bbox_to_anchor=(0.5, 1.01),
@@ -224,30 +236,29 @@ with plt.rc_context(plot_style):
             #         columnspacing=1.0,
             #         borderaxespad=0.0,
             #     )
-            fig.savefig(f"lorenz_{filename}.pdf", bbox_inches="tight")
-            fig.savefig(f"lorenz_{filename}.png", bbox_inches="tight")
+            fig.savefig(f"lorenz_s{j + 1}.pdf", bbox_inches="tight")
+            fig.savefig(f"lorenz_s{j + 1}.png", bbox_inches="tight")
             plt.close(fig)
 
-        # s1 vs s2
-        fig, ax = plt.subplots(figsize=(6.0, 4.5), layout="constrained")
+        fig, ax = plt.subplots(figsize=FIG_SIZE, layout="constrained")
         ax.plot(
             true_traj[:, 0],
             true_traj[:, 1],
-            color="#326A9F",
+            color=TRUE_COLOR,
             linewidth=3.0,
-            label="ODE Solution",
+            label="True Trajectory",
             zorder=2,
         )
         ax.plot(
             pac_traj[:, 0],
             pac_traj[:, 1],
-            color="#D97732",
+            color=PAC_COLOR,
             linestyle="none",
             marker="o",
             markersize=1.5,
             markerfacecolor="white",
             markeredgewidth=1.2,
-            label="PAC Estimation",
+            label="PAC Prediction",
             zorder=3,
         )
         ax.plot(
@@ -277,17 +288,15 @@ with plt.rc_context(plot_style):
         ax.tick_params(which="major", length=4, width=0.8)
         ax.tick_params(which="minor", length=2, width=0.6)
         ax.grid(
-            which="major", color="#DCE1E7", linewidth=0.6, linestyle="--", alpha=0.8
+            which="major",
+            color="#DCE1E7",
+            linewidth=0.6,
+            linestyle="--",
+            alpha=0.8,
         )
-        # ax.legend(
-        #     loc="lower center",
-        #     bbox_to_anchor=(0.5, 1.01),
-        #     ncol=2,
-        #     handlelength=1.3,
-        #     handletextpad=0.5,
-        #     columnspacing=1.0,
-        #     borderaxespad=0.0,
-        # )
         fig.savefig("lorenz.pdf", bbox_inches="tight")
         fig.savefig("lorenz.png", bbox_inches="tight")
         plt.close(fig)
+
+
+plot_lorenz()
